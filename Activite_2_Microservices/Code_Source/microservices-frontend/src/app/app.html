@@ -1,0 +1,209 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-symbol">M</div>
+      <div>
+        <strong>MicroServices</strong>
+        <span>Gestion commerciale</span>
+      </div>
+    </div>
+
+    <div class="nav-heading">ESPACE DE TRAVAIL</div>
+    <nav class="navigation" aria-label="Navigation principale">
+      <button type="button" [class.active]="page() === 'dashboard'" (click)="aller('dashboard')"><span class="nav-icon">◫</span> Tableau de bord</button>
+      <button type="button" [class.active]="page() === 'clients'" (click)="aller('clients')"><span class="nav-icon">♙</span> Clients</button>
+      <button type="button" [class.active]="page() === 'produits'" (click)="aller('produits')"><span class="nav-icon">▤</span> Produits</button>
+      <button type="button" [class.active]="page() === 'factures'" (click)="aller('factures')"><span class="nav-icon">▣</span> Factures</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="live-dot"></span>
+      Architecture micro-services
+      <small>Angular · Spring Boot · Eureka</small>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div class="breadcrumb">Application / <strong>{{ titre() }}</strong></div>
+      <div class="top-actions">
+        <span class="environment">● Environnement local</span>
+        <button type="button" class="icon-button" title="Rafraîchir les données" (click)="actualiser()">↻</button>
+        <div class="avatar">AD</div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">ESPACE D'ADMINISTRATION</div>
+          <h1>{{ titre() }}</h1>
+          <p>Suivez vos clients, votre catalogue et votre facturation en temps réel.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="btn-secondary" type="button" (click)="actualiser()" [disabled]="loading()">↻ Actualiser</button>
+          <button class="btn-primary" type="button" (click)="ouvrirCreation()">+ Nouvelle facture</button>
+        </div>
+      </div>
+
+      @if (warning()) {
+        <div class="alert alert-warning"><strong>Attention :</strong> {{ warning() }}</div>
+      }
+      @if (error()) {
+        <div class="alert alert-error"><strong>Erreur :</strong> {{ error() }}</div>
+      }
+      @if (success()) {
+        <div class="alert alert-success"><strong>Succès :</strong> {{ success() }}</div>
+      }
+      @if (loading()) {
+        <div class="loading-bar"><span></span></div>
+      }
+
+      @if (page() === 'dashboard') {
+        <section class="welcome-banner">
+          <div>
+            <span class="eyebrow light">TABLEAU DE BORD</span>
+            <h2>Bienvenue dans votre espace de gestion.</h2>
+            <p>Une vue claire de votre activité, alimentée par vos micro-services.</p>
+            <button type="button" (click)="aller('factures')">Consulter les factures <span>→</span></button>
+          </div>
+          <div class="banner-visual" aria-hidden="true"><span>▤</span><span>▣</span><span>◫</span></div>
+        </section>
+      }
+
+      <section class="stats-grid" aria-label="Indicateurs clés">
+        <div class="stat-card">
+          <div class="stat-head"><span>Clients</span><span class="stat-icon blue">♙</span></div>
+          <div class="stat-number">{{ clients().length }}</div>
+          <div class="stat-foot"><span class="status-dot"></span> Clients enregistrés</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-head"><span>Produits</span><span class="stat-icon violet">▤</span></div>
+          <div class="stat-number">{{ produits().length }}</div>
+          <div class="stat-foot"><span class="status-dot"></span> Produits au catalogue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-head"><span>Factures</span><span class="stat-icon orange">▣</span></div>
+          <div class="stat-number">{{ factures().length }}</div>
+          <div class="stat-foot"><span class="status-dot"></span> Factures disponibles</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-head"><span>Montant facturé</span><span class="stat-icon green">↗</span></div>
+          <div class="stat-number money">{{ montantFactures() | number:'1.0-0' }} <small>DH</small></div>
+          <div class="stat-foot"><span class="status-dot"></span> Total des factures chargées</div>
+        </div>
+      </section>
+
+      @if (page() === 'dashboard' || page() === 'clients') {
+        <section class="panel">
+          <div class="panel-heading">
+            <div><h2>Liste des clients</h2><p>Informations récupérées depuis Customer Service.</p></div>
+            @if (page() === 'dashboard') {<button type="button" class="text-link" (click)="aller('clients')">Voir tous →</button>}
+          </div>
+          <div class="table-scroller">
+            <table><thead><tr><th>IDENTIFIANT</th><th>NOM COMPLET</th><th>ADRESSE E-MAIL</th><th>STATUT</th></tr></thead>
+              <tbody>
+                @for (client of clients(); track client.id) {
+                  <tr><td class="muted">#{{ client.id }}</td><td><span class="initial-avatar">{{ client.name.charAt(0) }}</span><strong>{{ client.name }}</strong></td><td>{{ client.email }}</td><td><span class="pill">Actif</span></td></tr>
+                } @empty {
+                  <tr><td colspan="4" class="empty-cell">Aucun client disponible. Vérifiez Customer Service (8081).</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (page() === 'dashboard' || page() === 'produits') {
+        <section class="panel">
+          <div class="panel-heading">
+            <div><h2>Catalogue des produits</h2><p>Prix et quantités récupérés depuis Inventory Service.</p></div>
+            @if (page() === 'dashboard') {<button type="button" class="text-link" (click)="aller('produits')">Voir tous →</button>}
+          </div>
+          <div class="table-scroller">
+            <table><thead><tr><th>RÉFÉRENCE</th><th>PRODUIT</th><th>PRIX UNIT.</th><th>QUANTITÉ</th><th>DISPONIBILITÉ</th></tr></thead>
+              <tbody>
+                @for (produit of produits(); track produit.id) {
+                  <tr><td class="muted">#{{ produit.id }}</td><td><strong>{{ produit.name }}</strong></td><td>{{ produit.price | number:'1.0-2' }} DH</td><td>{{ produit.quantity }}</td><td><span class="pill" [class.pill-orange]="produit.quantity < 5">{{ produit.quantity > 0 ? 'En stock' : 'Rupture' }}</span></td></tr>
+                } @empty {
+                  <tr><td colspan="5" class="empty-cell">Aucun produit disponible. Vérifiez Inventory Service (8082).</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (page() === 'produits') {
+            <div class="panel-footer">Valeur théorique du stock : <strong>{{ valeurStock() | number:'1.0-0' }} DH</strong></div>
+          }
+        </section>
+      }
+
+      @if (page() === 'dashboard' || page() === 'factures') {
+        <section class="panel">
+          <div class="panel-heading">
+            <div><h2>Factures</h2><p>Facturation récupérée depuis Billing Service via OpenFeign.</p></div>
+            @if (page() === 'dashboard') {<button type="button" class="text-link" (click)="aller('factures')">Voir tous →</button>}
+          </div>
+          <div class="table-scroller">
+            <table><thead><tr><th>N° FACTURE</th><th>CLIENT</th><th>DATE</th><th>MONTANT</th><th>DOCUMENT</th></tr></thead>
+              <tbody>
+                @for (facture of factures(); track facture.id) {
+                  <tr><td><strong>#FAC-{{ facture.id }}</strong></td><td>{{ nomClient(facture) }}</td><td>{{ facture.billingDate ? (facture.billingDate | date:'dd/MM/yyyy') : '—' }}</td><td><strong>{{ facture.total ?? 0 | number:'1.0-0' }} DH</strong></td><td><button type="button" class="text-link" (click)="voirFacture(facture)">Détails →</button></td></tr>
+                } @empty {
+                  <tr><td colspan="5" class="empty-cell">Aucune facture disponible. Vérifiez Billing Service (8083).</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (page() === 'factures' && showForm()) {
+        <section class="panel form-panel">
+          <div class="panel-heading">
+            <div><h2>Créer une facture</h2><p>La facture sera enregistrée par Billing Service.</p></div>
+            <button class="close-button" type="button" (click)="showForm.set(false)">✕</button>
+          </div>
+          <form (ngSubmit)="creerFacture()" class="invoice-form">
+            <label>Client
+              <select name="customerId" [(ngModel)]="draft.customerId" required>
+                <option [ngValue]="0" disabled>Choisir un client</option>
+                @for (client of clients(); track client.id) { <option [ngValue]="client.id">{{ client.name }}</option> }
+              </select>
+            </label>
+            <label>Produit
+              <select name="productId" [(ngModel)]="draft.productId" required>
+                <option [ngValue]="0" disabled>Choisir un produit</option>
+                @for (produit of produits(); track produit.id) { <option [ngValue]="produit.id">{{ produit.name }} — {{ produit.price }} DH</option> }
+              </select>
+            </label>
+            <label>Quantité
+              <input name="quantity" type="number" min="1" step="1" [(ngModel)]="draft.quantity" required />
+            </label>
+            <div class="form-actions"><button type="button" class="btn-secondary" (click)="showForm.set(false)">Annuler</button><button type="submit" class="btn-primary" [disabled]="saving() || !clients().length || !produits().length">{{ saving() ? 'Enregistrement…' : 'Enregistrer la facture' }}</button></div>
+          </form>
+        </section>
+      }
+
+      @if (page() === 'factures' && selectedBill(); as facture) {
+        <section class="panel details-panel">
+          <div class="panel-heading">
+            <div><h2>Détail de la facture #{{ facture.id }}</h2><p>Client : {{ nomClient(facture) }}</p></div>
+            <button class="close-button" type="button" (click)="selectedBill.set(null)">✕</button>
+          </div>
+          <div class="table-scroller">
+            <table><thead><tr><th>PRODUIT</th><th>QUANTITÉ</th><th>PRIX UNITAIRE</th><th>MONTANT</th></tr></thead>
+              <tbody>
+                @for (ligne of facture.items ?? []; track $index) {
+                  <tr><td><strong>{{ referenceProduit(ligne) }}</strong></td><td>{{ ligne.quantity }}</td><td>{{ ligne.unitPrice ?? ligne.product?.price ?? 0 | number:'1.0-2' }} DH</td><td>{{ montantLigne(ligne) | number:'1.0-2' }} DH</td></tr>
+                } @empty { <tr><td colspan="4" class="empty-cell">Aucune ligne affichable.</td></tr> }
+              </tbody>
+            </table>
+          </div>
+          <div class="bill-total">Total TTC <strong>{{ facture.total ?? 0 | number:'1.0-2' }} DH</strong></div>
+        </section>
+      }
+
+      <footer class="footer">Projet pédagogique • Angular + Spring Cloud Gateway + Eureka + OpenFeign + Config Server <span>© 2026</span></footer>
+    </main>
+  </div>
+</div>
